@@ -161,7 +161,7 @@ returning a.id, a.label, a.last_polled_at, a.token_status, a.token_expires_at, a
 
 const PREVIOUS_STATES = `
 select id, state from public.deployments
-where id in (select jsonb_array_elements_text($1::jsonb))`
+where id in (select jsonb_array_elements_text($1::text::jsonb))`
 
 const RECORD_POLL = `
 with dep as (
@@ -170,7 +170,7 @@ with dep as (
      error_code, error_message, created_at)
   select d.id, $1::int, d.project_name, d.project_id, d.target, d.state, d.url, d.inspector_url, d.branch,
     d.commit_message, d.error_code, d.error_message, to_timestamp(d.created_ms / 1000.0)
-  from jsonb_to_recordset($2::jsonb) as d(
+  from jsonb_to_recordset($2::text::jsonb) as d(
     id text, project_name text, project_id text, target text, state text, url text, inspector_url text,
     branch text, commit_message text, error_code text, error_message text, created_ms bigint)
   on conflict (id) do update
@@ -184,7 +184,7 @@ with dep as (
 ), al as (
   insert into public.alerts (kind, account_id, deployment_id, message)
   select a.kind, $1::int, a.deployment_id, a.message
-  from jsonb_to_recordset($3::jsonb) as a(kind text, deployment_id text, message text)
+  from jsonb_to_recordset($3::text::jsonb) as a(kind text, deployment_id text, message text)
 )
 update public.vercel_accounts
 set last_polled_at = case when $4::boolean then now() else last_polled_at end,
