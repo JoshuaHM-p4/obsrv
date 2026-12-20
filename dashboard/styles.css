@@ -1,0 +1,152 @@
+:root {
+  --paper: #e8ecef;
+  --panel: #f6f8f9;
+  --ink: #0f1820;
+  --muted: #5b6873;
+  --rule: #c9d1d7;
+  --up: #11795a;
+  --down: #c3302a;
+  --warn: #a86d12;
+  --idle: #7d8a94;
+  --display: 'Archivo', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 15px/1.45 var(--display);
+  font-stretch: 100%;
+}
+
+main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 64px; }
+
+a { color: inherit; }
+code { font: 0.9em var(--mono); }
+.muted { color: var(--muted); }
+.error { color: var(--down); }
+.empty { color: var(--muted); margin: 0; }
+
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* ---- verdict: the page answers one question first ---- */
+.verdict { padding: 8px 0 28px; border-bottom: 2px solid var(--ink); margin-bottom: 28px; }
+.verdict-bar { display: flex; justify-content: space-between; font: 12px var(--mono); }
+.verdict h1 {
+  margin: 18px 0 6px;
+  font-size: clamp(44px, 9vw, 104px);
+  line-height: 0.92;
+  font-weight: 800;
+  font-stretch: 68%;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+.verdict p { margin: 0; max-width: 70ch; color: var(--muted); }
+body[data-tone='up'] .verdict h1 { color: var(--up); }
+body[data-tone='warn'] .verdict h1 { color: var(--warn); }
+body[data-tone='down'] .verdict h1 { color: var(--down); }
+body[data-tone='down'] .verdict p { color: var(--ink); }
+
+h2 {
+  margin: 0 0 12px;
+  font: 700 12px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+section { margin-bottom: 36px; }
+
+.banner { padding: 10px 14px; margin: 0 0 20px; border-left: 4px solid; background: var(--panel); }
+.banner-down { border-color: var(--down); }
+.banner-warn { border-color: var(--warn); }
+
+button, .link {
+  font: inherit;
+  cursor: pointer;
+}
+.link { background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; font: 12px var(--mono); }
+
+/* ---- site rows ---- */
+.sites { display: grid; gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+.site {
+  --tone: var(--idle);
+  display: grid;
+  grid-template-columns: minmax(220px, 1.2fr) minmax(200px, 1.4fr) auto;
+  grid-template-areas: 'id tape stats' 'meta meta meta';
+  gap: 10px 24px;
+  align-items: center;
+  padding: 14px 16px;
+  background: var(--panel);
+}
+.site-up { --tone: var(--up); }
+.site-down { --tone: var(--down); background: #fbeeed; }
+.site-paused { opacity: 0.6; }
+
+.site-id { grid-area: id; display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; min-width: 0; }
+.site-id h3 { margin: 0; font-size: 17px; font-weight: 700; font-stretch: 85%; }
+.url { font: 12px var(--mono); color: var(--muted); text-decoration: none; overflow-wrap: anywhere; }
+.url:hover { text-decoration: underline; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--tone); }
+.site-down .dot { animation: pulse 1.2s ease-in-out infinite; }
+.status-word { font: 700 11px var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--tone); }
+
+/* Signature: the check tape. One mark per probe, height = latency, red = failed. */
+.tape { grid-area: tape; display: flex; align-items: flex-end; gap: 2px; height: 34px; border-bottom: 1px solid var(--rule); }
+.tick { flex: 1; min-width: 2px; height: var(--h, 100%); background: var(--up); border-radius: 1px 1px 0 0; }
+.tick-fail { background: var(--down); }
+.tick-empty { height: 2px; background: var(--rule); }
+
+.site-stats { grid-area: stats; display: flex; gap: 18px; margin: 0; }
+.site-stats div { min-width: 56px; }
+.site-stats dt { font: 10px var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.site-stats dd { margin: 0; font: 600 14px var(--mono); }
+
+.site-meta { grid-area: meta; display: flex; flex-wrap: wrap; gap: 6px 16px; font: 12px var(--mono); color: var(--muted); }
+
+.chip {
+  display: inline-block;
+  padding: 0 7px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font: 600 11px/18px var(--mono);
+  text-decoration: none;
+  text-transform: lowercase;
+}
+.chip-up { color: var(--up); }
+.chip-down { color: var(--down); }
+.chip-warn { color: var(--warn); }
+.chip-idle { color: var(--idle); }
+
+/* ---- logs ---- */
+.columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.log { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.log li { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--rule); font-size: 14px; }
+.log time { font: 12px var(--mono); color: var(--muted); }
+.log .muted, .log .error { flex-basis: 100%; font-size: 12px; }
+.log-open strong { color: var(--down); }
+
+/* ---- login ---- */
+.login { min-height: 100vh; display: grid; place-items: center; }
+.login-card { width: min(360px, 100%); display: grid; gap: 14px; }
+.login-card h1 { margin: 0; font-size: 56px; font-weight: 800; font-stretch: 68%; text-transform: uppercase; line-height: 1; }
+.login-card p { margin: 0; color: var(--muted); }
+.login-card label { display: grid; gap: 4px; font: 12px var(--mono); color: var(--muted); }
+.login-card input { font: 16px var(--display); padding: 10px 12px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); }
+.login-card button[type='submit'] { padding: 11px; border: 0; background: var(--ink); color: var(--panel); font-weight: 700; }
+
+@keyframes pulse { 50% { opacity: 0.25; } }
+
+@media (max-width: 900px) {
+  .columns { grid-template-columns: 1fr; gap: 0; }
+  .site { grid-template-columns: 1fr; grid-template-areas: 'id' 'tape' 'stats' 'meta'; }
+  .site-stats { justify-content: space-between; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-down .dot { animation: none; }
+}

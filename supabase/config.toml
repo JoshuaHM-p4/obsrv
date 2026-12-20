@@ -1,0 +1,5 @@
+project_id = "vercel-uptime-monitor"
+
+[functions.monitor-tick]
+# Called by pg_cron with the secret key, not a user JWT; the function checks the key itself.
+verify_jwt = false

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Uptime</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body data-tone="idle">
+  <main id="login" class="login" hidden>
+    <form id="login-form" class="login-card">
+      <h1>Uptime</h1>
+      <p>Sign in with an operator account to see your client sites.</p>
+      <label>Email <input name="email" type="email" autocomplete="username" required></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+      <button type="submit">Sign in</button>
+      <p id="login-error" class="error" role="alert" hidden></p>
+    </form>
+  </main>
+
+  <main id="board" hidden>
+    <header class="verdict">
+      <div class="verdict-bar">
+        <span id="updated" class="muted">Loading…</span>
+        <button id="sign-out" type="button" class="link">Sign out</button>
+      </div>
+      <h1 id="headline">Checking…</h1>
+      <p id="detail"></p>
+    </header>
+    <p id="load-error" class="banner banner-down" role="alert" hidden></p>
+    <p id="undelivered" class="banner banner-warn" role="alert" hidden></p>
+
+    <section aria-labelledby="sites-title">
+      <h2 id="sites-title">Sites</h2>
+      <div id="sites" class="sites"></div>
+    </section>
+
+    <div class="columns">
+      <section aria-labelledby="incidents-title">
+        <h2 id="incidents-title">Incidents</h2>
+        <div id="incidents"></div>
+      </section>
+      <section aria-labelledby="deploys-title">
+        <h2 id="deploys-title">Production deploys</h2>
+        <div id="deploys"></div>
+      </section>
+      <section aria-labelledby="accounts-title">
+        <h2 id="accounts-title">Vercel accounts</h2>
+        <div id="accounts"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

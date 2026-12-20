@@ -1,0 +1,16 @@
+{
+  "name": "vercel-uptime-monitor",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.ts",
+    "check": "deno check --node-modules-dir=auto supabase/functions/monitor-tick/index.ts tests/*.ts"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "deno": "2.9.9"
+  }
+}
