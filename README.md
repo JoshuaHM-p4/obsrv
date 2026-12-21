@@ -116,7 +116,7 @@ A homepage that returns 200 doesn't prove the app works, because Vercel serves c
 1. In **Authentication → Users**, create a user for each operator. In **Authentication → Sign In / Providers**, turn off "Allow new users to sign up".
 2. Run `select monitor_private.add_operator('you@example.com');` for each operator. Signed-in users who aren't operators see nothing (RLS).
 3. Put the project URL and the **publishable** key in `dashboard/config.js`. Both are safe to publish; never put the secret key there.
-4. Host `dashboard/` on any static host (Cloudflare Pages, Netlify, GitHub Pages) or open it locally with `npx http-server dashboard`. Hosting it on Vercel is fine too: alerts don't depend on the dashboard.
+4. Host `dashboard/` on a static host or open it locally with `npx http-server dashboard`. The hosted Obsrv dashboard uses Vercel with `dashboard` as its root directory; pushes to `main` trigger production deployments. Alerts don't depend on the dashboard.
 
 The dashboard refreshes every 30 seconds. It shows a banner when alerts are stuck because a Telegram or Discord secret is wrong.
 
