@@ -88,7 +88,7 @@ test('views append the new fields after the existing columns', async () => {
     'uptime_24h:numeric', 'uptime_7d:numeric', 'recent_checks:jsonb', 'last_deploy_state:text',
     'last_deploy_at:timestamp with time zone', 'last_deploy_inspector_url:text',
     'interval_seconds:integer', 'failure_threshold:integer', 'account_id:integer', 'checks_24h:bigint', 'checks_7d:bigint',
-    'first_check_24h:timestamp with time zone', 'first_check_7d:timestamp with time zone',
+    'first_check_24h:timestamp with time zone', 'first_check_7d:timestamp with time zone', 'favicon_url:text',
   ])
   assert.deepEqual(await columns('account_overview'), [
     'id:integer', 'label:text', 'enabled:boolean', 'last_polled_at:timestamp with time zone', 'last_poll_error:text',
@@ -131,6 +131,14 @@ test('operator reads configured cadence, threshold, and sample coverage per wind
       uptime_7d: '60.00',
     },
   ])
+})
+
+test('favicons are optional, HTTP(S)-only and readable through the operator view', async () => {
+  assert.deepEqual(await as('authenticated', operator, `select favicon_url from public.site_overview where name='Defaults'`), [{ favicon_url: null }])
+  await query(`update public.sites set favicon_url=$1 where name='Defaults'`, ['https://defaults.example/brand.svg'])
+  assert.deepEqual(await as('authenticated', operator, `select favicon_url from public.site_overview where name='Defaults'`), [{ favicon_url: 'https://defaults.example/brand.svg' }])
+  await assert.rejects(query(`update public.sites set favicon_url=$1 where name='Defaults'`, ['javascript:alert(1)']), /check constraint/)
+  await assert.rejects(as('authenticated', operator, `update public.sites set favicon_url='https://other.example/icon.svg'`), /permission denied/)
 })
 
 test('expanded views stay operator-only and never expose the token secret id', async () => {

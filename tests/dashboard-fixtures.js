@@ -4,8 +4,9 @@ export const FIXED_NOW = Date.parse('2026-12-22T12:00:00Z')
 export function dashboardFixture(now = FIXED_NOW) {
   const names = ['YACHATDAC', 'Pacific Insurance PH', 'First Nations Action Network', 'Imheretravels', 'Imheretravels Admin', 'Proyekto']
   const urls = ['https://yachatdac.com.au/', 'https://pacific-insurance-ph-ten.vercel.app/', 'https://first-nations-action-network.vercel.app/', 'https://imheretravels.com/', 'https://admin.imheretravels.com/', 'https://www.proyekto.tech/']
+  const icons = ['favicon.ico', 'icon.svg', 'icon.png', 'icon.png', 'logos/Logo_Red.svg', 'favicon-32.png']
   const sites = names.map((name, i) => ({
-    id: i + 1, name, url: urls[i], enabled: true, status: 'up',
+    id: i + 1, name, url: urls[i], favicon_url: urls[i] + icons[i], enabled: true, status: 'up',
     status_changed_at: new Date(now - 86_400_000).toISOString(),
     consecutive_failures: 0, failing_since: null,
     last_checked_at: new Date(now - 15_000).toISOString(),

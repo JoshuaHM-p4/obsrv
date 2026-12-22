@@ -342,10 +342,16 @@ export function renderSites(sites, now = Date.now(), options = {}) {
       : ''
     const cadence = `Every ${escapeHtml(formatInterval(state.intervalSeconds))}; outage confirmed after ${state.threshold} consecutive ${plural(state.threshold, 'failure')}`
     const basis = state.summary || 'The latest check passed.'
+    const siteUrl = safeHttpUrl(s.url)
+    const favicon = safeHttpUrl(s.favicon_url) ?? (siteUrl ? new URL('/favicon.ico', new URL(siteUrl).origin).href : null)
+    const initial = escapeHtml(Array.from(String(s.name || '?'))[0].toUpperCase())
     return `
       <article class="site site-${state.key} site-tone-${state.tone}" id="${domId}" data-site-id="${id}" data-state="${state.key}" aria-labelledby="${domId}-name">
         <header class="site-summary">
-          <span class="dot" aria-hidden="true"></span>
+          <span class="site-icon" aria-hidden="true">
+            <span>${initial}</span>
+            ${favicon ? `<img data-site-favicon src="${escapeHtml(favicon)}" alt="" width="24" height="24" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''}
+          </span>
           <div class="site-title">
             <h3 id="${domId}-name">${escapeHtml(s.name)}</h3>
             ${url}

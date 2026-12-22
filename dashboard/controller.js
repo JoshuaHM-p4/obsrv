@@ -26,6 +26,7 @@ export const SITE_COLUMNS = [
   'last_checked_at', 'last_status_code', 'last_latency_ms', 'last_error', 'account_label', 'vercel_project',
   'uptime_24h', 'uptime_7d', 'recent_checks', 'last_deploy_state', 'last_deploy_at', 'last_deploy_inspector_url',
   'interval_seconds', 'failure_threshold', 'account_id', 'checks_24h', 'checks_7d', 'first_check_24h', 'first_check_7d',
+  'favicon_url',
 ].join(', ')
 
 export const ACCOUNT_COLUMNS = [

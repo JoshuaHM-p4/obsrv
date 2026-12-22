@@ -391,7 +391,7 @@ test('site and integration renderers escape untrusted visible data', () => {
     renderMonitoringHealth([account({ label: hostile, last_poll_error: hostile })], NOW),
     renderUndelivered([{ id: 1, attempts: 1, last_error: hostile }]),
   ]) {
-    assert.doesNotMatch(html, /<img\b/i)
+    assert.doesNotMatch(html, /<img\b[^>]*\sonerror\s*=/i)
     assert.match(html, /&lt;img\b/)
     assert.ok(text(html).includes(hostile), 'Escaping should preserve readable operator data')
   }
@@ -420,6 +420,25 @@ test('URL attribute escaping cannot inject an event handler', () => {
   const html = renderSites([site({ url })], NOW)
   assert.doesNotMatch(html, /<a\b[^>]*["']\s+onmouseover\s*=/i)
   for (const href of hrefs(html)) assert.match(href, /^https?:\/\//i)
+})
+
+test('site favicons use an explicit HTTP(S) icon or the site origin, with safe initials', () => {
+  const custom = renderSites([site({ favicon_url: 'https://assets.example.test/brand.svg?a=1&b=2', name: '<Hostile>' })], NOW)
+  assert.match(custom, /src="https:\/\/assets\.example\.test\/brand\.svg\?a=1&amp;b=2"/)
+  assert.match(custom, /referrerpolicy="no-referrer"/)
+  assert.match(custom, /aria-hidden="true"/)
+  assert.match(custom, /&lt;<\/span>/)
+  const defaultIcon = renderSites([site({ url: 'https://example.test/health?token=private', favicon_url: null })], NOW)
+  assert.match(defaultIcon, /src="https:\/\/example\.test\/favicon\.ico"/)
+  assert.doesNotMatch(defaultIcon, /src="[^"]*private/)
+  for (const unsafe of ['javascript:alert(1)', 'data:image/svg+xml,<svg/>', '//evil.test/icon.png', '/relative.png']) {
+    const html = renderSites([site({ favicon_url: unsafe })], NOW)
+    assert.match(html, /src="https:\/\/example\.test\/favicon\.ico"/)
+    assert.doesNotMatch(html, /src="(?:javascript:|data:|\/\/evil)/i)
+  }
+  assert.doesNotMatch(renderSites([site({ url: 'javascript:alert(1)', favicon_url: null })], NOW), /<img\b/)
+  const hostile = renderSites([site({ favicon_url: 'https://assets.example.test/" onerror="alert(1)' })], NOW)
+  assert.doesNotMatch(hostile, /<img\b[^>]*["']\s+onerror\s*=/i)
 })
 
 test('delivery warning distinguishes queued attempts from failed delivery', () => {

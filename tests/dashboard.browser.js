@@ -49,7 +49,15 @@ export async function runDashboardBrowserChecks(page, baseURL) {
   const pageErrors = []
   page.on('pageerror', error => pageErrors.push(error.message))
   await page.setRequestInterception(true)
+  const iconRequests = new Map()
   page.on('request', request => {
+    if (request.url().startsWith('https://favicon-test.invalid/')) {
+      iconRequests.set(request.url(), (iconRequests.get(request.url()) ?? 0) + 1)
+      request.respond(request.url().endsWith('/missing.ico')
+        ? { status: 404, body: 'Missing icon' }
+        : { status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><rect width="24" height="24" fill="blue"/></svg>' })
+      return
+    }
     if (request.url().startsWith('https://esm.sh/@supabase/supabase-js')) {
       request.respond({ status: 200, contentType: 'application/javascript', body: SDK_STUB, headers: { 'access-control-allow-origin': '*' } })
     } else request.continue()
@@ -92,6 +100,26 @@ export async function runDashboardBrowserChecks(page, baseURL) {
         assert.ok(new Set(geometry.sites.map(s => s.left)).size === 2, 'expected two desktop columns')
       }
     }
+  })
+
+  await check('favicon failures keep initials and recover when the configured icon changes', async () => {
+    await page.setViewport({ width: 1365, height: 768, deviceScaleFactor: 1 })
+    const data = dashboardFixture()
+    data.site_overview[0].favicon_url = 'https://favicon-test.invalid/missing.ico'
+    await reset({ data }); await ready()
+    const icon = '[data-site-id="1"] [data-site-favicon]'
+    await page.waitForFunction(() => document.querySelector('[data-site-id="1"] [data-site-favicon]')?.hidden)
+    assert.equal(await page.$eval('[data-site-id="1"] .site-icon > span', n => n.textContent), 'Y')
+    await refresh()
+    assert.ok(await page.$eval(icon, n => n.hidden))
+    assert.equal(iconRequests.get('https://favicon-test.invalid/missing.ico'), 1, 'Refresh must not retry a failed icon')
+    await page.evaluate(() => { window.__obsrvQA.data.site_overview[0].favicon_url = 'https://favicon-test.invalid/working.svg' })
+    await refresh()
+    await page.waitForFunction(() => {
+      const image = document.querySelector('[data-site-id="1"] [data-site-favicon]')
+      return image && !image.hidden && image.complete && image.naturalWidth > 0
+    })
+    assert.deepEqual(await page.$eval(icon, n => [n.getBoundingClientRect().width, n.getBoundingClientRect().height]), [24, 24])
   })
 
   await check('site details remain open and focused across refresh', async () => {

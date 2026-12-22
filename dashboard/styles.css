@@ -101,12 +101,12 @@ h2 { font-size: 1.125rem; font-weight: 700; }
 .site .url { display: flex; align-items: center; min-height: 32px; color: var(--muted); font-size: 0.875rem; text-decoration: none; overflow-wrap: anywhere; }
 .site .url:hover { text-decoration: underline; }
 .site-status, .status-word { display: inline-flex; align-items: center; flex: 0 0 auto; gap: 6px; color: var(--tone); font-size: 0.875rem; font-weight: 700; white-space: nowrap; }
-.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--tone); flex: 0 0 auto; }
+.site-icon { position: relative; display: grid; place-items: center; width: 24px; height: 24px; flex: 0 0 24px; border-radius: 4px; overflow: hidden; color: var(--muted); background: var(--panel); font-size: 0.875rem; font-weight: 700; }
+.site-icon img { position: absolute; inset: 0; width: 24px; height: 24px; object-fit: contain; background: var(--panel); }
 .site-facts { grid-column: 1; display: flex; flex-wrap: wrap; align-content: center; justify-content: flex-start; gap: 0 var(--space-3); margin: 0; color: var(--muted); font-size: 0.875rem; }
 .site-facts > div { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; min-width: 0; }
 .site-facts dd { margin: 0; color: var(--ink); }
 .site-freshness, .site-latency { font-variant-numeric: tabular-nums; }
-.site-summary > .dot { margin-block-start: 6px; }
 .site-latency { font-family: var(--mono); font-size: 0.875rem; }
 .check-age-stale, .site-problem { color: var(--tone); }
 .site-problem { grid-column: 1 / -1; margin-block: var(--space-2); font-size: 0.875rem; overflow-wrap: anywhere; }
@@ -208,7 +208,7 @@ th { color: var(--muted); font-weight: 600; }
 }
 @media (forced-colors: active) {
   .site, .banner, button, .chip { border-color: CanvasText; }
-  .dot, .tick { forced-color-adjust: none; }
+  .tick { forced-color-adjust: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

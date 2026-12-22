@@ -108,6 +108,9 @@ values ('Clinic API', 'https://smileclinic.com/api/health', '"ok":true', 2);
 | `timeout_ms` | 10000 | Request timeout (1000–15000) |
 | `expect_text` | null | Text the response body must contain |
 | `enabled` | true | Set to false to pause checks |
+| `favicon_url` | null | Optional HTTP(S) brand icon; otherwise the dashboard tries the site's `/favicon.ico` |
+
+Manage monitors in Supabase **Table Editor → public → sites**: insert a row with `name` and `url`, edit configuration fields, or set `enabled = false` to pause without removing history. Deleting a site permanently deletes its checks, incidents and associated alerts; pause instead when you want to retain them. The dashboard is read-only. Favicons load directly from the configured URL without sending the dashboard URL as a referrer; unavailable icons show the site's initial.
 
 A homepage that returns 200 doesn't prove the app works, because Vercel serves cached pages even when the database is down. Where a site has a backend, probe an `/api/health` route that queries the database and sends `Cache-Control: no-store`. On Hobby, every probe counts as one function invocation (about 43k a month at a 60 s interval). Raise `interval_seconds` if a site is close to its limit.
 

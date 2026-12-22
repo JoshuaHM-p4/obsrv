@@ -16,6 +16,21 @@ import {
 
 const $ = (id) => document.getElementById(id)
 
+// Keep a missing icon hidden across clock updates and data refreshes, until its URL changes.
+const failedFaviconURLs = new Set()
+document.addEventListener('error', (event) => {
+  const image = event.target
+  if (!(image instanceof HTMLImageElement) || !image.hasAttribute('data-site-favicon')) return
+  failedFaviconURLs.add(image.getAttribute('src'))
+  image.hidden = true
+}, true)
+document.addEventListener('load', (event) => {
+  const image = event.target
+  if (!(image instanceof HTMLImageElement) || !image.hasAttribute('data-site-favicon')) return
+  failedFaviconURLs.delete(image.getAttribute('src'))
+  image.hidden = false
+}, true)
+
 // ---------------------------------------------------------------------------
 // DOM helpers: update in place so open <details>, focus and scroll survive every refresh.
 // ---------------------------------------------------------------------------
@@ -65,6 +80,9 @@ function syncAttributes(old, next) {
   for (const attr of Array.from(next.attributes)) {
     if (userOwnsOpen && attr.name === 'open') continue
     if (old.getAttribute(attr.name) !== attr.value) old.setAttribute(attr.name, attr.value)
+  }
+  if (old.localName === 'img' && next.hasAttribute('data-site-favicon')) {
+    old.hidden = failedFaviconURLs.has(next.getAttribute('src'))
   }
 }
 
