@@ -118,7 +118,13 @@ A homepage that returns 200 doesn't prove the app works, because Vercel serves c
 3. Put the project URL and the **publishable** key in `dashboard/config.js`. Both are safe to publish; never put the secret key there.
 4. Host `dashboard/` on a static host or open it locally with `npx http-server dashboard`. The hosted Obsrv dashboard uses Vercel with `dashboard` as its root directory; pushes to `main` trigger production deployments. Alerts don't depend on the dashboard.
 
-The dashboard refreshes every 30 seconds. It shows a banner when alerts are stuck because a Telegram or Discord secret is wrong.
+The dashboard fetches recorded results every 30 seconds. **Refresh now** fetches the latest stored results; it does not force an extra probe. Six monitor summaries fit in a two-column desktop overview; phones use a compact single-column list. **Needs attention** filters impaired monitors. Expand a monitor’s **Details** for recent checks, an accessible check table, check-based uptime with sample coverage, its configured cadence and confirmation threshold, and deployment tracking.
+
+The verdict distinguishes confirmed outages, provisional failures, unknown results, paused monitors, and overdue checks. A probe is stale after two configured intervals plus 30 seconds; confirmed downtime stays visible as last-known down when overdue. Vercel synchronization is separately marked stale after two account polling intervals plus 60 seconds. An uptime-only monitor does not require a Vercel account.
+
+Site status loads independently of deployment history and connections. A failed secondary request does not hide available site results. The UI preserves expanded details and keyboard focus across refreshes and reports notification-delivery problems near the overview.
+
+Dashboard access uses a separate Supabase operator account, not a Vercel or GitHub login. For forgotten passwords or missing operator access, the workspace owner manages users under Supabase Authentication, then grants operator membership as described above; public self-registration is not needed.
 
 ## How it behaves
 

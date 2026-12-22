@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex">
-  <title>Uptime</title>
+  <title>Obsrv</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -12,47 +12,100 @@
   <script type="module" src="app.js"></script>
 </head>
 <body data-tone="idle">
+  <noscript><p class="banner">Obsrv needs JavaScript to sign in and load monitoring data. Telegram alerts continue independently.</p></noscript>
   <main id="login" class="login" hidden>
-    <form id="login-form" class="login-card">
-      <h1>Uptime</h1>
-      <p>Sign in with an operator account to see your client sites.</p>
-      <label>Email <input name="email" type="email" autocomplete="username" required></label>
-      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
-      <button type="submit">Sign in</button>
-      <p id="login-error" class="error" role="alert" hidden></p>
-    </form>
+    <div class="login-card">
+      <form id="login-form">
+        <h1>Obsrv</h1>
+        <p>Sign in to your monitoring workspace.</p>
+        <label>Email <input name="email" type="email" autocomplete="username" required></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit">Sign in</button>
+        <p id="login-error" class="error" role="alert" hidden></p>
+      </form>
+      <details class="help-panel" id="login-help">
+        <summary>Need access or a new password?</summary>
+        <p>This workspace is operator-only. Ask the workspace owner to create your account or reset your password. Your Vercel or GitHub login does not sign you into Obsrv.</p>
+        <p>Workspace owners can manage accounts in <a href="https://supabase.com/dashboard/project/hsyhrlmhnymmkcgwxbfi/auth/users" target="_blank" rel="noopener noreferrer">Supabase Authentication</a>, then grant operator access using the <a href="https://github.com/JoshuaHM-p4/obsrv#6-dashboard" target="_blank" rel="noopener noreferrer">dashboard setup guide</a>.</p>
+      </details>
+    </div>
+  </main>
+
+  <main id="auth-pending" class="login" hidden>
+    <p role="status" aria-live="polite">Signing out… Waiting for the sign-in service to close this session.</p>
   </main>
 
   <main id="board" hidden>
-    <header class="verdict">
-      <div class="verdict-bar">
-        <span id="updated" class="muted">Loading…</span>
-        <button id="sign-out" type="button" class="link">Sign out</button>
+    <a class="skip-link" href="#sites-title">Skip to monitors</a>
+    <header class="board-header">
+      <div class="masthead">
+        <span class="brand">Obsrv</span>
+        <div class="header-actions">
+          <button id="refresh-now" type="button">Refresh now</button>
+          <button id="sign-out" type="button" class="quiet-button">Sign out</button>
+        </div>
       </div>
-      <h1 id="headline">Checking…</h1>
-      <p id="detail"></p>
+      <div class="verdict">
+        <h1 id="headline">Loading site status…</h1>
+        <p id="detail">Fetching the latest recorded checks.</p>
+      </div>
+      <div class="freshness-bar">
+        <span id="updated">No successful dashboard fetch yet</span>
+        <span id="refresh-state"></span>
+        <a href="#operator-help" class="monitoring-help">How checks work</a>
+      </div>
+      <div id="attention-links" class="attention-links"></div>
     </header>
+    <p id="status-announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
     <p id="load-error" class="banner banner-down" role="alert" hidden></p>
+    <p id="auth-error" class="banner banner-down" role="alert" hidden></p>
+    <div id="health-warning" class="banner banner-warn" role="status" hidden></div>
     <p id="undelivered" class="banner banner-warn" role="alert" hidden></p>
+    <p id="alerts-error" class="banner banner-warn" role="alert" hidden></p>
 
-    <section aria-labelledby="sites-title">
-      <h2 id="sites-title">Sites</h2>
-      <div id="sites" class="sites"></div>
+    <section class="monitor-section" aria-labelledby="sites-title">
+      <div class="section-heading">
+        <h2 id="sites-title" tabindex="-1">Monitors <span id="site-count"></span></h2>
+        <div class="view-filter" role="group" aria-label="Filter monitors">
+          <button id="filter-all" type="button" aria-pressed="true" aria-controls="sites">All</button>
+          <button id="filter-attention" type="button" aria-pressed="false" aria-controls="sites">Needs attention</button>
+        </div>
+      </div>
+      <div id="sites" class="sites"><p class="empty">Loading monitors…</p></div>
     </section>
 
-    <div class="columns">
-      <section aria-labelledby="incidents-title">
-        <h2 id="incidents-title">Incidents</h2>
-        <div id="incidents"></div>
-      </section>
-      <section aria-labelledby="deploys-title">
-        <h2 id="deploys-title">Production deploys</h2>
-        <div id="deploys"></div>
-      </section>
-      <section aria-labelledby="accounts-title">
-        <h2 id="accounts-title">Vercel accounts</h2>
-        <div id="accounts"></div>
-      </section>
+    <div class="secondary-panels">
+      <details class="history-panel" id="incidents-panel">
+        <summary><span>Incidents</span><span class="panel-hint">Outages and recovery</span></summary>
+        <div class="panel-content">
+          <p id="incidents-error" class="section-error" role="alert" hidden></p>
+          <div id="incidents"><p class="empty">Loading incident history…</p></div>
+        </div>
+      </details>
+      <details class="history-panel" id="deploys-panel">
+        <summary><span>Production deployments</span><span class="panel-hint">Build outcomes, not URL health</span></summary>
+        <div class="panel-content">
+          <p id="deploys-error" class="section-error" role="alert" hidden></p>
+          <div id="deploys"><p class="empty">Loading deployment history…</p></div>
+        </div>
+      </details>
+      <details class="history-panel" id="accounts-panel">
+        <summary><span>Vercel connections</span><span class="panel-hint">Tokens and deployment sync</span></summary>
+        <div class="panel-content">
+          <p id="accounts-error" class="section-error" role="alert" hidden></p>
+          <div id="accounts"><p class="empty">Loading connections…</p></div>
+        </div>
+      </details>
+      <details class="help-panel" id="operator-help">
+        <summary>How this monitoring works</summary>
+        <div class="panel-content">
+          <p>Obsrv checks URLs every 60 seconds by default and fetches dashboard data every 30 seconds. Each monitor’s details show its configured check interval and outage-confirmation threshold. Refresh now fetches recorded results; it does not run a new probe.</p>
+          <p><strong>Failing</strong> means a check failed but the confirmation threshold has not been reached. <strong>Down</strong> means enough consecutive checks failed. <strong>Stale</strong> means no check was recorded within two configured intervals plus 30 seconds. Paused monitors are excluded from the healthy count.</p>
+          <p>HTTP availability does not verify every feature or database dependency. Uptime percentages are the proportion of recorded checks that passed, not a guarantee of continuous service. Missed checks and short observation windows are identified in monitor details.</p>
+          <p>Failed deployments and Vercel connection problems are separate from URL availability. Sites can have uptime monitoring without a connected Vercel account. Telegram alerts and probes run on Supabase, independently of this dashboard.</p>
+          <p>To add a URL, connect an account or change a threshold, follow the <a href="https://github.com/JoshuaHM-p4/obsrv#setup" target="_blank" rel="noopener noreferrer">operator setup guide</a>. Tokens and privileged keys belong in Supabase, never this frontend.</p>
+        </div>
+      </details>
     </div>
   </main>
 </body>
